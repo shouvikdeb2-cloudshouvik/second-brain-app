@@ -1,0 +1,6 @@
+{
+  "name": "Second Brain App",
+  "description": "An eye-friendly, offline-first personal knowledge management system to track, search, and connect your thoughts, journals, tasks, and habits.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

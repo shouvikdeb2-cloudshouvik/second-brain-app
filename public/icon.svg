@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="128" fill="#0D1117" />
+  <!-- Glowing subtle gradient in background -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" stop-color="#FFD60A" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#FFD60A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD60A" />
+      <stop offset="50%" stop-color="#D29922" />
+      <stop offset="100%" stop-color="#FFD60A" />
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="220" fill="url(#glow)" />
+  
+  <!-- Outer Shield Ring -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="url(#gold-grad)" stroke-width="4" stroke-opacity="0.2" />
+
+  <!-- Brain/Nucleus Geometry representing Cognitive Connections -->
+  <g transform="translate(128, 128) scale(0.5)">
+    <!-- Right side of Brain -->
+    <path d="M 256,120 
+             C 320,120 384,140 400,200 
+             C 416,260 400,300 370,320 
+             C 420,360 400,430 350,440 
+             C 310,450 290,420 256,400" 
+          fill="none" stroke="url(#gold-grad)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+    
+    <!-- Left side of Brain -->
+    <path d="M 256,120 
+             C 192,120 128,140 112,200 
+             C 96,260 112,300 142,320 
+             C 92,360 112,430 162,440 
+             C 202,450 222,420 256,400" 
+          fill="none" stroke="url(#gold-grad)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Center Neural Core -->
+    <line x1="256" y1="120" x2="256" y2="400" stroke="url(#gold-grad)" stroke-width="12" stroke-linecap="round" />
+
+    <!-- Connection Nodes (Synapses) -->
+    <circle cx="256" cy="180" r="18" fill="#0D1117" stroke="url(#gold-grad)" stroke-width="8" />
+    <circle cx="340" cy="220" r="14" fill="#0D1117" stroke="url(#gold-grad)" stroke-width="6" />
+    <circle cx="172" cy="220" r="14" fill="#0D1117" stroke="url(#gold-grad)" stroke-width="6" />
+    <circle cx="350" cy="330" r="16" fill="#0D1117" stroke="url(#gold-grad)" stroke-width="7" />
+    <circle cx="162" cy="330" r="16" fill="#0D1117" stroke="url(#gold-grad)" stroke-width="7" />
+    <circle cx="256" cy="320" r="18" fill="#0D1117" stroke="url(#gold-grad)" stroke-width="8" />
+
+    <!-- Synaptic Link Lines -->
+    <line x1="256" y1="180" x2="340" y2="220" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+    <line x1="256" y1="180" x2="172" y2="220" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+    <line x1="340" cy="220" x2="350" y2="330" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+    <line x1="172" cy="220" x2="162" y2="330" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+    <line x1="256" y1="320" x2="350" y2="330" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+    <line x1="256" y1="320" x2="162" y2="330" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+    <line x1="256" y1="180" x2="256" y2="320" stroke="url(#gold-grad)" stroke-width="6" stroke-opacity="0.6" />
+  </g>
+</svg>
