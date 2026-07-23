@@ -177,57 +177,38 @@ export default function MoreTab({
         throw lastError || new Error("Connection timed out. Please check your network connection or try again.");
       };
 
-      const messages: { role: string; content: string }[] = [];
-      messages.push({
-        role: 'system',
-        content: "You are a personal life assistant for this user. You have access to their complete personal data including journals, tasks, habits, habit logs, notes, and connections. Answer their questions based ONLY on this data. Reply in Hinglish (Hindi-English mix). Be direct, insightful, and helpful. If they ask about mood patterns, task progress, habit streaks, or any personal trend — analyze the data and give specific answers with dates and numbers."
-      });
+      const systemInstruction = {
+        parts: [{ text: "You are a personal life assistant for this user. You have access to their complete personal data including journals, tasks, habits, habit logs, notes, and connections. Answer their questions based ONLY on this data. Reply in Hinglish (Hindi-English mix). Be direct, insightful, and helpful. If they ask about mood patterns, task progress, habit streaks, or any personal trend — analyze the data and give specific answers with dates and numbers." }]
+      };
 
-      chatHistory.forEach(msg => {
-        messages.push({
-          role: msg.role === 'model' ? 'assistant' : 'user',
-          content: msg.text
-        });
-      });
+      const contents = chatHistory.map(msg => ({
+        role: msg.role === 'model' ? 'model' : 'user',
+        parts: [{ text: msg.text }]
+      }));
 
-      messages.push({
+      contents.push({
         role: 'user',
-        content: `User Question: ${promptToSend}\n\n[USER PERSONAL DATA SNAPSHOT (Optimized Top 15 Entries)]\n${JSON.stringify(contextSnapshot, null, 2)}`
+        parts: [{ text: `User Question: ${promptToSend}\n\n[USER PERSONAL DATA SNAPSHOT (Optimized Top 15 Entries)]\n${JSON.stringify(contextSnapshot, null, 2)}` }]
       });
 
-      const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-      if (!apiKey) {
-        throw new Error("VITE_GROQ_API_KEY is missing from environment variables.");
-      }
-
-      const response = await fetchWithRetry('https://api.groq.com/openai/v1/chat/completions', {
+      const response = await fetchWithRetry('/api/ai', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: messages
-        })
+        body: JSON.stringify({ systemInstruction, contents })
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        let errorMsg = `API returned status ${response.status}`;
-        try {
-          const errData = await response.json();
-          if (errData?.error?.message) {
-            errorMsg = errData.error.message;
-          }
-        } catch (_) {}
-        throw new Error(errorMsg);
+        throw new Error(data?.error?.message || `API returned status ${response.status}`);
       }
 
-      const data = await response.json();
-      const replyText = data?.choices?.[0]?.message?.content;
+      const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (!replyText) {
-        throw new Error('Received empty response from Gemini API.');
+        throw new Error('Received empty response from AI service.');
       }
 
       setChatHistory(prev => [...prev, {
