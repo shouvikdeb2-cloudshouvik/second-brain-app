@@ -177,29 +177,38 @@ export default function MoreTab({
         throw lastError || new Error("Connection timed out. Please check your network connection or try again.");
       };
 
-      const response = await fetchWithRetry('/api/ai', {
+      const messages: { role: string; content: string }[] = [];
+      messages.push({
+        role: 'system',
+        content: "You are a personal life assistant for this user. You have access to their complete personal data including journals, tasks, habits, habit logs, notes, and connections. Answer their questions based ONLY on this data. Reply in Hinglish (Hindi-English mix). Be direct, insightful, and helpful. If they ask about mood patterns, task progress, habit streaks, or any personal trend — analyze the data and give specific answers with dates and numbers."
+      });
+
+      chatHistory.forEach(msg => {
+        messages.push({
+          role: msg.role === 'model' ? 'assistant' : 'user',
+          content: msg.text
+        });
+      });
+
+      messages.push({
+        role: 'user',
+        content: `User Question: ${promptToSend}\n\n[USER PERSONAL DATA SNAPSHOT (Optimized Top 15 Entries)]\n${JSON.stringify(contextSnapshot, null, 2)}`
+      });
+
+      const apiKey = import.meta.env.VITE_GROQ_API_KEY;
+      if (!apiKey) {
+        throw new Error("VITE_GROQ_API_KEY is missing from environment variables.");
+      }
+
+      const response = await fetchWithRetry('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          contents: [
-            ...chatHistory.map(msg => ({
-              role: msg.role,
-              parts: [{ text: msg.text }]
-            })),
-            {
-              role: 'user',
-              parts: [{
-                text: `User Question: ${promptToSend}\n\n[USER PERSONAL DATA SNAPSHOT (Optimized Top 15 Entries)]\n${JSON.stringify(contextSnapshot, null, 2)}`
-              }]
-            }
-          ],
-          systemInstruction: {
-            parts: [{
-              text: "You are a personal life assistant for this user. You have access to their complete personal data including journals, tasks, habits, habit logs, notes, and connections. Answer their questions based ONLY on this data. Reply in Hinglish (Hindi-English mix). Be direct, insightful, and helpful. If they ask about mood patterns, task progress, habit streaks, or any personal trend — analyze the data and give specific answers with dates and numbers."
-            }]
-          }
+          model: 'llama-3.3-70b-versatile',
+          messages: messages
         })
       });
 
@@ -215,7 +224,7 @@ export default function MoreTab({
       }
 
       const data = await response.json();
-      const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const replyText = data?.choices?.[0]?.message?.content;
 
       if (!replyText) {
         throw new Error('Received empty response from Gemini API.');
